@@ -1,0 +1,217 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CloudVault | Storage Nodes</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/nodes.css">
+
+    <script src="js/api.js" defer></script>
+    <script src="js/nodes.js" defer></script>
+</head>
+
+<body>
+<div class="app-container">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">☁</div>
+            <span>CloudVault</span>
+        </div>
+
+        <nav class="navigation">
+            <p class="nav-heading">WORKSPACE</p>
+
+            <a href="index.html" class="nav-link">
+                <span>▦</span> Dashboard
+            </a>
+
+            <a href="files.html" class="nav-link">
+                <span>◈</span> My Files
+            </a>
+
+            <p class="nav-heading">INFRASTRUCTURE</p>
+
+            <a href="nodes.html" class="nav-link active">
+                <span>▣</span> Storage Nodes
+            </a>
+
+            <a href="#" class="nav-link">
+                <span>◫</span> System Monitoring
+            </a>
+
+            <div class="nav-divider"></div>
+
+            <p class="nav-heading">PREFERENCES</p>
+
+            <a href="account.html" class="nav-link">
+                <span>♙</span> Account
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="user-avatar">U</div>
+
+            <div class="user-info">
+                <strong id="nodePageUser">CloudVault User</strong>
+                <small>Personal Account</small>
+            </div>
+
+            <button
+                class="logout-button"
+                id="nodesLogoutButton"
+                type="button"
+                title="Log out"
+            >⇥</button>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div class="page-heading">
+                <h1>Storage Nodes</h1>
+                <p>Manage and monitor your distributed storage infrastructure.</p>
+            </div>
+
+            <div class="topbar-actions">
+                <button
+                    class="icon-button"
+                    id="nodesThemeToggle"
+                    type="button"
+                    title="Toggle theme"
+                >☼</button>
+            </div>
+        </header>
+
+        <section class="nodes-content">
+
+            <div class="nodes-heading">
+                <div>
+                    <h2>Infrastructure Overview</h2>
+                    <p>Live storage node statistics and replica distribution.</p>
+                </div>
+
+                <div class="nodes-refresh">
+                    <span id="nodesLastUpdated">Loading data...</span>
+                    <button id="refreshNodes" class="refresh-button">
+                        ↻ Refresh
+                    </button>
+                </div>
+            </div>
+
+            <div class="node-stats-grid">
+
+                <article class="node-stat-card">
+                    <span>Total Nodes</span>
+                    <h2 id="statTotalNodes">—</h2>
+                    <small>Registered storage nodes</small>
+                </article>
+
+                <article class="node-stat-card">
+                    <span>Online Nodes</span>
+                    <h2 id="statOnlineNodes">—</h2>
+                    <small>Currently responding</small>
+                </article>
+
+                <article class="node-stat-card">
+                    <span>Offline Nodes</span>
+                    <h2 id="statOfflineNodes">—</h2>
+                    <small>Not responding</small>
+                </article>
+
+                <article class="node-stat-card">
+                    <span>Total Replicas</span>
+                    <h2 id="statTotalReplicas">—</h2>
+                    <small>Registered chunk replicas</small>
+                </article>
+
+            </div>
+
+            <article class="panel replica-summary-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h2>Replica Health</h2>
+                        <p>Health of your stored files</p>
+                    </div>
+                </div>
+
+                <div class="replica-health-grid">
+                    <div>
+                        <span class="health-dot healthy-dot"></span>
+                        <strong id="healthyFiles">—</strong>
+                        <small>Healthy files</small>
+                    </div>
+
+                    <div>
+                        <span class="health-dot degraded-dot"></span>
+                        <strong id="degradedFiles">—</strong>
+                        <small>Degraded files</small>
+                    </div>
+
+                    <div>
+                        <span class="health-dot unavailable-dot"></span>
+                        <strong id="unavailableFiles">—</strong>
+                        <small>Unavailable files</small>
+                    </div>
+                </div>
+            </article>
+
+            <div class="node-cards-heading">
+                <div>
+                    <h2>Registered Storage Nodes</h2>
+                    <p>Individual node capacity and replica information</p>
+                </div>
+            </div>
+
+            <div id="nodeCards" class="node-management-grid">
+                <div class="empty-state">Loading storage nodes...</div>
+            </div>
+
+            <article class="panel node-table-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h2>Node Details</h2>
+                        <p>Detailed storage and replica statistics</p>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>NODE</th>
+                                <th>PORT</th>
+                                <th>STATUS</th>
+                                <th>CHUNKS</th>
+                                <th>REPLICAS</th>
+                                <th>USED STORAGE</th>
+                                <th>CAPACITY</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="nodeDetailsTable">
+                            <tr>
+                                <td colspan="7" class="empty-state">
+                                    Loading node information...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+
+        </section>
+
+        <footer class="footer">
+            <span>© 2026 CloudVault</span>
+            <span>Distributed Cloud Storage System</span>
+        </footer>
+
+    </main>
+</div>
+</body>
+</html>

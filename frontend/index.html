@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#111827">
+    <title>CloudVault | Dashboard</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <script src="js/api.js" defer></script>
+    <script src="js/dashboard-auth.js" defer></script>
+    <script src="js/dashboard.js" defer></script>
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+
+            <div class="brand">
+                <div class="brand-icon">☁</div>
+                <span>CloudVault</span>
+            </div>
+
+            <nav class="navigation">
+                <p class="nav-heading">WORKSPACE</p>
+
+                <a href="#" class="nav-link active">
+                    <span>▦</span> Dashboard
+                </a>
+
+                <a href="files.html" class="nav-link">
+                    <span>◈</span> My Files
+                </a>
+
+                <a href="#" class="nav-link">
+                    <span>↑</span> Upload
+                </a>
+
+                <p class="nav-heading">INFRASTRUCTURE</p>
+
+                <a href="nodes.html" class="nav-link">
+                    <span>▣</span> Storage Nodes
+                </a>
+
+                <a href="monitoring.html" class="nav-link">
+                    <span>◫</span> System Monitoring
+                </a>
+
+                <div class="nav-divider"></div>
+
+                <p class="nav-heading">PREFERENCES</p>
+
+                <a href="account.html" class="nav-link">
+                    <span>♙</span> Account
+                </a>
+
+                <a href="#" class="nav-link">
+                    <span>⚙</span> Settings
+                </a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="user-avatar">U</div>
+                <div class="user-info">
+                    <strong>CloudVault User</strong>
+                    <small>Personal Account</small>
+                </div>
+                <button class="logout-button" id="logoutButton" type="button" title="Log out" aria-label="Log out">
+                    ⇥
+                </button>
+            </div>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <!-- TOP HEADER -->
+            <header class="topbar">
+
+                <div class="page-heading">
+                    <h1>Dashboard</h1>
+                    <p>Your distributed cloud storage workspace</p>
+                </div>
+
+                <div class="topbar-actions">
+
+                    <div class="search-box">
+                        <span>⌕</span>
+                        <input type="search" placeholder="Search files...">
+                        <kbd>Ctrl K</kbd>
+                    </div>
+
+                    <button class="icon-button" id="themeToggle" title="Toggle theme">☼</button>
+
+                    <button class="icon-button notification-button" title="Notifications">♧</button>
+
+                    <div class="profile-container">
+
+                        <button class="profile-menu" id="profileMenuButton" type="button" aria-expanded="false"
+                            aria-controls="profileDropdown">
+                            <div class="profile-avatar" id="profileAvatar">U</div>
+                            <span id="profileDisplayName">My Account</span>
+                            <span>⌄</span>
+                        </button>
+
+                        <div class="profile-dropdown" id="profileDropdown" hidden>
+
+                            <div class="dropdown-user-details">
+                                <strong id="dropdownUserName">CloudVault User</strong>
+                                <small id="dropdownUserEmail">user@example.com</small>
+                            </div>
+
+                            <div class="dropdown-divider"></div>
+
+                            <button type="button" id="dropdownAccountButton">
+                                My Account
+                            </button>
+
+                            <button type="button" id="dropdownLogoutButton" class="dropdown-logout">
+                                Log out
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            </header>
+
+
+            <!-- DASHBOARD CONTENT -->
+            <section class="dashboard-content">
+
+                <!-- OVERVIEW CARDS -->
+                <div class="section-heading">
+                    <div>
+                        <h2>Overview</h2>
+                        <p>Monitor your cloud storage at a glance.</p>
+                    </div>
+
+                    <span class="last-updated">Live data pending connection</span>
+                </div>
+
+                <div class="stats-grid">
+
+                    <article class="stat-card">
+                        <div class="stat-top">
+                            <div class="stat-icon blue">☁</div>
+                            <span class="stat-label">TOTAL STORAGE</span>
+                        </div>
+                        <h3 id="totalStorage">Loading...</h3>
+                        <p>Available storage capacity</p>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-top">
+                            <div class="stat-icon purple">▤</div>
+                            <span class="stat-label">TOTAL FILES</span>
+                        </div>
+                        <h3 id="totalFiles">Loading...</h3>
+                        <p>Files stored in CloudVault</p>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-top">
+                            <div class="stat-icon cyan">▱</div>
+                            <span class="stat-label">TOTAL REPLICAS</span>
+                        </div>
+                        <h3 id="totalReplicas">Loading...</h3>
+                        <p>Distributed file replicas</p>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-top">
+                            <div class="stat-icon green">✓</div>
+                            <span class="stat-label">SYSTEM HEALTH</span>
+                        </div>
+                        <h3 id="systemHealth">Checking...</h3>
+                        <p>Storage infrastructure status</p>
+                    </article>
+
+                </div>
+
+
+                <!-- STORAGE AND NODES -->
+                <div class="middle-grid">
+
+                    <article class="panel storage-panel">
+
+                        <div class="panel-heading">
+                            <div>
+                                <h2>Storage Usage</h2>
+                                <p>Your storage distribution</p>
+                            </div>
+                            <span class="panel-menu">•••</span>
+                        </div>
+
+                        <div class="storage-content">
+
+                            <div class="storage-chart" id="storageChart">
+                                <div class="chart-inner">
+                                    <strong id="storagePercentage">--%</strong>
+                                    <span>Used</span>
+                                </div>
+                            </div>
+
+                            <div class="storage-details">
+                                <div class="storage-row">
+                                    <span><i class="dot blue-dot"></i> Used Space</span>
+                                    <strong id="usedStorage">--</strong>
+                                </div>
+
+                                <div class="storage-row">
+                                    <span><i class="dot grey-dot"></i> Free Space</span>
+                                    <strong id="freeStorage">--</strong>
+                                </div>
+
+                                <div class="storage-row">
+                                    <span><i class="dot purple-dot"></i> Total Space</span>
+                                    <strong id="availableStorage">--</strong>
+                                </div>
+                            </div>
+
+                        </div>
+                    </article>
+
+
+                    <article class="panel nodes-panel">
+
+                        <div class="panel-heading">
+                            <div>
+                                <h2>Storage Nodes</h2>
+                                <p>Distributed infrastructure status</p>
+                            </div>
+
+                            <a href="#" class="view-link">View all →</a>
+                        </div>
+
+                        <div class="nodes-grid">
+
+                            <div class="node-card" id="node1">
+                                <span class="node-icon">▣</span>
+                                <strong>Node 1</strong>
+                                <small>Port 6001</small>
+                                <span class="node-status checking">Checking</span>
+                            </div>
+
+                            <div class="node-card" id="node2">
+                                <span class="node-icon">▣</span>
+                                <strong>Node 2</strong>
+                                <small>Port 6002</small>
+                                <span class="node-status checking">Checking</span>
+                            </div>
+
+                            <div class="node-card" id="node3">
+                                <span class="node-icon">▣</span>
+                                <strong>Node 3</strong>
+                                <small>Port 6003</small>
+                                <span class="node-status checking">Checking</span>
+                            </div>
+
+                            <div class="node-card" id="node4">
+                                <span class="node-icon">▣</span>
+                                <strong>Node 4</strong>
+                                <small>Port 6004</small>
+                                <span class="node-status checking">Checking</span>
+                            </div>
+
+                            <div class="node-card" id="node5">
+                                <span class="node-icon">▣</span>
+                                <strong>Node 5</strong>
+                                <small>Port 6005</small>
+                                <span class="node-status checking">Checking</span>
+                            </div>
+
+                        </div>
+
+                    </article>
+
+                </div>
+
+
+                <!-- RECENT FILES AND ACTIVITY -->
+                <div class="bottom-grid">
+
+                    <article class="panel files-panel">
+
+                        <div class="panel-heading">
+                            <div>
+                                <h2>Recent Files</h2>
+                                <p>Your recently stored files</p>
+                            </div>
+
+                            <a href="#" class="view-link">View all →</a>
+                        </div>
+
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>FILE NAME</th>
+                                        <th>SIZE</th>
+                                        <th>STATUS</th>
+                                        <th>DATE</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="recentFiles">
+                                    <tr>
+                                        <td colspan="4" class="empty-state">
+                                            Your recent files will appear here.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                    </article>
+
+
+                    <article class="panel activity-panel">
+
+                        <div class="panel-heading">
+                            <div>
+                                <h2>System Activity</h2>
+                                <p>Recent infrastructure events</p>
+                            </div>
+
+                            <a href="#" class="view-link">View logs →</a>
+                        </div>
+
+                        <div class="activity-list" id="systemActivity">
+
+                            <div class="empty-state">
+                                System activity will appear here.
+                            </div>
+
+                        </div>
+
+                    </article>
+
+                </div>
+
+            </section>
+
+            <footer class="footer">
+                <span>© 2026 CloudVault</span>
+                <span>Distributed Cloud Storage System</span>
+            </footer>
+
+        </main>
+
+    </div>
+
+</body>
+
+</html>

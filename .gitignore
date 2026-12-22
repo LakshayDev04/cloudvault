@@ -1,0 +1,53 @@
+
+
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Environment variables and secrets
+.env
+.env.*
+**/.env
+**/.env.*
+!**/.env.example
+
+# Storage node runtime data
+storage-nodes/data/
+**/storage-nodes/data/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# IDE settings
+.vscode/
+.idea/
+
+# Temporary test and download artifacts
+/cloudvault-test.txt
+/downloaded-cloudvault-test.txt
+/downloaded-node2-only.txt
+/node1_download.bin
+/node2_download.bin
+/recovery-test.txt
+/test-chunk.bin
+
+# Local test artifacts
+/test/
+
+# Local development and recovery scripts
+/backend/resetTestPassword.js
+/backend/recovery-test.txt
+
+# Local development scripts
+/backend/registerNodes.js
+/backend/testChunkTransfer.js
+/backend/testStorageService.js
+/backend/verifyUpload.js
+/backend/resetTestPassword.js
+/backend/recovery-test.txt

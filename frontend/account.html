@@ -1,0 +1,343 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#111827">
+
+    <title>CloudVault | My Account</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        .account-content {
+            max-width: 1050px;
+            margin: 0 auto;
+        }
+
+        .account-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 25px;
+            margin-bottom: 22px;
+        }
+
+        .account-hero {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .account-large-avatar {
+            width: 76px;
+            height: 76px;
+            border-radius: 50%;
+            background: #426ef1;
+            color: white;
+            display: grid;
+            place-items: center;
+            font-size: 27px;
+            font-weight: 700;
+        }
+
+        .account-hero h2 {
+            font-size: 21px;
+            margin-bottom: 6px;
+        }
+
+        .account-hero p {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .account-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .account-field {
+            padding: 15px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            min-width: 0;
+        }
+
+        .account-field small {
+            display: block;
+            color: var(--muted);
+            margin-bottom: 9px;
+            font-size: 11px;
+        }
+
+        .account-field strong {
+            display: block;
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        .account-status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            background: rgba(34, 197, 94, 0.12);
+            color: #16a34a;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .account-section-heading {
+            margin-bottom: 20px;
+        }
+
+        .account-section-heading h2 {
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+
+        .account-section-heading p {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .account-action {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 0;
+            border-top: 1px solid var(--border);
+        }
+
+        .account-action strong {
+            font-size: 13px;
+        }
+
+        .account-action p {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        .account-logout {
+            border: none;
+            background: #dc4545;
+            color: white;
+            padding: 10px 17px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .account-back {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #426ef1;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        @media (max-width: 650px) {
+            .account-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .account-hero {
+                align-items: flex-start;
+            }
+
+            .account-card {
+                padding: 18px;
+            }
+        }
+    </style>
+
+    <script src="js/api.js" defer></script>
+    <script src="js/account.js" defer></script>
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">CV</div>
+            <span>CloudVault</span>
+        </div>
+
+        <nav class="navigation">
+
+            <p class="nav-heading">WORKSPACE</p>
+
+            <a href="index.html" class="nav-link">
+                <span>▦</span> Dashboard
+            </a>
+
+            <a href="#" class="nav-link">
+                <span>◈</span> My Files
+            </a>
+
+            <a href="#" class="nav-link">
+                <span>↑</span> Upload
+            </a>
+
+            <p class="nav-heading">PREFERENCES</p>
+
+            <a href="account.html" class="nav-link active">
+                <span>♙</span> Account
+            </a>
+
+            <a href="#" class="nav-link">
+                <span>⚙</span> Settings
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="user-avatar" id="sidebarAvatar">U</div>
+
+            <div class="user-info">
+                <strong id="sidebarName">Loading...</strong>
+                <small>Personal Account</small>
+            </div>
+
+            <button class="logout-button" id="logoutButton"
+                type="button" title="Log out">
+                ⇥
+            </button>
+        </div>
+
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div class="page-heading">
+                <h1>My Account</h1>
+                <p>Manage your CloudVault identity and security.</p>
+            </div>
+
+            <div class="topbar-actions">
+
+                <button class="icon-button" id="themeToggle"
+                    type="button" title="Toggle theme">
+                    ☼
+                </button>
+
+                <div class="profile-menu">
+                    <div class="profile-avatar" id="headerAvatar">U</div>
+                    <span id="headerName">My Account</span>
+                </div>
+
+            </div>
+
+        </header>
+
+        <section class="dashboard-content account-content">
+
+            <a href="index.html" class="account-back">
+                ← Back to Dashboard
+            </a>
+
+            <div class="account-card">
+
+                <div class="account-hero">
+
+                    <div class="account-large-avatar" id="largeAvatar">
+                        U
+                    </div>
+
+                    <div>
+                        <h2 id="accountName">Loading...</h2>
+                        <p id="accountEmail">Loading account...</p>
+                        <span class="account-status">Account Active</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="account-card">
+
+                <div class="account-section-heading">
+                    <h2>Account Information</h2>
+                    <p>Your registered CloudVault account details.</p>
+                </div>
+
+                <div class="account-grid">
+
+                    <div class="account-field">
+                        <small>Full Name</small>
+                        <strong id="fieldName">Loading...</strong>
+                    </div>
+
+                    <div class="account-field">
+                        <small>Email Address</small>
+                        <strong id="fieldEmail">Loading...</strong>
+                    </div>
+
+                    <div class="account-field">
+                        <small>CloudVault User ID</small>
+                        <strong id="fieldUserId">Loading...</strong>
+                    </div>
+
+                    <div class="account-field">
+                        <small>Account Created</small>
+                        <strong id="fieldCreated">Loading...</strong>
+                    </div>
+
+                    <div class="account-field">
+                        <small>Authentication Method</small>
+                        <strong id="fieldAuthMethod">Loading...</strong>
+                    </div>
+
+                    <div class="account-field">
+                        <small>Account Status</small>
+                        <strong>Active</strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="account-card">
+
+                <div class="account-section-heading">
+                    <h2>Security</h2>
+                    <p>Manage your current CloudVault session.</p>
+                </div>
+
+                <div class="account-action">
+
+                    <div>
+                        <strong>Sign out of CloudVault</strong>
+                        <p>End your current authenticated session.</p>
+                    </div>
+
+                    <button class="account-logout"
+                        id="accountLogoutButton" type="button">
+                        Log Out
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <footer class="footer">
+            <span>© 2026 CloudVault</span>
+            <span>Distributed Cloud Storage System</span>
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>

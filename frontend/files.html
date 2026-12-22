@@ -1,0 +1,477 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#111827">
+
+    <title>CloudVault | My Files</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        .files-content {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .files-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 22px;
+            flex-wrap: wrap;
+        }
+
+        .files-search {
+            flex: 1;
+            min-width: 200px;
+            max-width: 380px;
+        }
+
+        .files-search input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: var(--surface);
+            color: var(--text);
+        }
+
+        .upload-trigger {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 9px;
+            background: #426ef1;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .upload-zone {
+            border: 2px dashed var(--border);
+            background: var(--surface);
+            border-radius: 14px;
+            padding: 42px 20px;
+            text-align: center;
+            margin-bottom: 25px;
+            transition: 0.2s;
+        }
+
+        .upload-zone.dragging {
+            border-color: #426ef1;
+            background: rgba(66, 110, 241, 0.08);
+        }
+
+        .upload-icon {
+            font-size: 35px;
+            margin-bottom: 12px;
+        }
+
+        .upload-zone h2 {
+            font-size: 17px;
+            margin-bottom: 8px;
+        }
+
+        .upload-zone p {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .upload-progress {
+            display: none;
+            margin-top: 20px;
+        }
+
+        .upload-progress.active {
+            display: block;
+        }
+
+        .progress-track {
+            height: 7px;
+            background: var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 9px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: #426ef1;
+            transition: width 0.2s;
+        }
+
+        .files-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            gap: 10px;
+        }
+
+        .files-heading h2 {
+            font-size: 17px;
+        }
+
+        .file-filter {
+            padding: 9px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--surface);
+            color: var(--text);
+        }
+
+        .file-table-wrapper {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow-x: auto;
+        }
+
+        .file-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        .file-table th,
+        .file-table td {
+            padding: 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            font-size: 12px;
+        }
+
+        .file-table th {
+            color: var(--muted);
+            font-size: 10px;
+            letter-spacing: 0.5px;
+        }
+
+        .file-name {
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .file-status {
+            color: #16a34a;
+            font-weight: 600;
+        }
+
+        .file-action {
+            border: none;
+            background: transparent;
+            color: #426ef1;
+            cursor: pointer;
+            font-weight: 600;
+            padding: 5px;
+        }
+
+        .empty-files {
+            padding: 35px;
+            text-align: center;
+            color: var(--muted);
+        }
+
+        .upload-message {
+            margin-top: 12px;
+            font-size: 12px;
+        }
+
+
+/* Storage usage card */
+.storage-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 22px;
+}
+
+.storage-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.storage-card-header h2 {
+    font-size: 16px;
+    margin: 0;
+}
+
+.storage-percentage {
+    font-size: 13px;
+    font-weight: 700;
+    color: #426ef1;
+}
+
+.storage-details {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.storage-details strong {
+    color: var(--text);
+}
+
+.storage-progress-track {
+    height: 10px;
+    width: 100%;
+    background: var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.storage-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: #426ef1;
+    border-radius: 20px;
+    transition: width 0.4s ease;
+}
+
+.storage-progress-fill.warning {
+    background: #f59e0b;
+}
+
+.storage-progress-fill.danger {
+    background: #ef4444;
+}
+
+@media (max-width: 650px) {
+    .storage-card {
+        padding: 16px;
+    }
+}
+
+
+        @media (max-width: 650px) {
+            .files-toolbar {
+                align-items: stretch;
+            }
+
+            .files-search {
+                max-width: none;
+            }
+
+            .upload-trigger {
+                width: 100%;
+            }
+        }
+    </style>
+
+    <script src="js/api.js" defer></script>
+    <script src="js/files.js" defer></script>
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">CV</div>
+            <span>CloudVault</span>
+        </div>
+
+        <nav class="navigation">
+
+            <p class="nav-heading">WORKSPACE</p>
+
+            <a href="index.html" class="nav-link">
+                <span>▦</span> Dashboard
+            </a>
+
+            <a href="files.html" class="nav-link active">
+                <span>◈</span> My Files
+            </a>
+
+            <p class="nav-heading">PREFERENCES</p>
+
+            <a href="account.html" class="nav-link">
+                <span>♙</span> Account
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="user-avatar" id="sidebarAvatar">U</div>
+
+            <div class="user-info">
+                <strong id="sidebarName">Loading...</strong>
+                <small>Personal Account</small>
+            </div>
+
+            <button class="logout-button" id="logoutButton"
+                type="button" title="Log out">
+                ⇥
+            </button>
+        </div>
+
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div class="page-heading">
+                <h1>My Files</h1>
+                <p>Manage your distributed cloud storage.</p>
+            </div>
+
+            <div class="topbar-actions">
+                <button class="icon-button" id="themeToggle"
+                    type="button" title="Toggle theme">☼</button>
+            </div>
+
+        </header>
+
+        <section class="dashboard-content files-content">
+
+            <div class="files-toolbar">
+
+                <div class="files-search">
+                    <input
+                        type="search"
+                        id="fileSearch"
+                        placeholder="Search your files..."
+                    >
+                </div>
+
+                <button class="upload-trigger" id="browseButton">
+                    + Upload Files
+                </button>
+
+                <input
+                    type="file"
+                    id="fileInput"
+                    hidden
+                    multiple
+                >
+
+            </div>
+
+<div class="storage-card">
+
+    <div class="storage-card-header">
+        <h2>Storage Usage</h2>
+        <span class="storage-percentage" id="storagePercentage">
+            0% used
+        </span>
+    </div>
+
+    <div class="storage-progress-track">
+        <div
+            class="storage-progress-fill"
+            id="storageProgressFill">
+        </div>
+    </div>
+
+    <div class="storage-details">
+        <span>
+            Used: <strong id="storageUsed">0 Bytes</strong>
+        </span>
+
+        <span>
+            Available: <strong id="storageAvailable">1 GiB</strong>
+        </span>
+
+        <span>
+            Total: <strong id="storageTotal">1 GiB</strong>
+        </span>
+    </div>
+
+</div>
+
+
+            <div class="upload-zone" id="uploadZone">
+
+                <div class="upload-icon">☁</div>
+
+                <h2>Drag and drop your files here</h2>
+
+                <p>Or click the Upload Files button to browse your computer.</p>
+                <p>Maximum file size: 50 MiB per file.</p>
+
+                <div class="upload-progress" id="uploadProgress">
+
+                    <span id="progressText">Uploading...</span>
+
+                    <div class="progress-track">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+
+                </div>
+
+                <div class="upload-message" id="uploadMessage"
+                    role="status" aria-live="polite"></div>
+
+            </div>
+
+            <div class="files-heading">
+
+                <h2>Your Files</h2>
+
+                <select class="file-filter" id="fileFilter">
+                    <option value="all">All Files</option>
+                    <option value="completed">Completed</option>
+                    <option value="failed">Failed</option>
+                    <option value="processing">Processing</option>
+                </select>
+
+            </div>
+
+            <div class="file-table-wrapper">
+
+                <table class="file-table">
+
+                    <thead>
+                        <tr>
+                            <th>FILE NAME</th>
+                            <th>SIZE</th>
+                            <th>CHUNKS</th>
+                            <th>REPLICAS</th>
+                            <th>STATUS</th>
+                            <th>UPLOADED</th>
+                            <th>ACTIONS</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="fileList">
+
+                        <tr>
+                            <td colspan="7" class="empty-files">
+                                Loading your files...
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <footer class="footer">
+            <span>© 2026 CloudVault</span>
+            <span>Distributed Cloud Storage System</span>
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>

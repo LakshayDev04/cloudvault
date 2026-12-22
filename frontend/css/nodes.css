@@ -1,0 +1,454 @@
+
+/* =========================================
+   CLOUDVAULT - STORAGE NODE MANAGEMENT
+========================================= */
+
+.nodes-content {
+    padding: 28px 30px;
+}
+
+.nodes-heading,
+.node-cards-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 22px;
+}
+
+.nodes-heading h2,
+.node-cards-heading h2 {
+    color: var(--text);
+    font-size: 20px;
+    margin: 0 0 6px;
+}
+
+.nodes-heading p,
+.node-cards-heading p {
+    color: var(--text-secondary);
+    font-size: 13px;
+    margin: 0;
+}
+
+.nodes-refresh {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+.refresh-button {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 10px 15px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: 0.2s ease;
+}
+
+.refresh-button:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.refresh-button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+/* Overview cards */
+
+.node-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
+.node-stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px;
+    box-shadow: var(--shadow);
+}
+
+.node-stat-card > span {
+    display: block;
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.node-stat-card h2 {
+    color: var(--text);
+    font-size: 29px;
+    margin: 12px 0 5px;
+}
+
+.node-stat-card small {
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+/* Replica health */
+
+.replica-summary-panel {
+    margin-bottom: 28px;
+}
+
+.replica-health-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    padding: 18px 0 4px;
+}
+
+.replica-health-grid > div {
+    display: grid;
+    grid-template-columns: 12px 1fr;
+    column-gap: 10px;
+    align-items: center;
+}
+
+.replica-health-grid strong {
+    color: var(--text);
+    font-size: 23px;
+}
+
+.replica-health-grid small {
+    grid-column: 2;
+    color: var(--text-secondary);
+    font-size: 12px;
+    margin-top: 3px;
+}
+
+.health-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    grid-row: span 2;
+}
+
+.healthy-dot {
+    background: #16a36a;
+}
+
+.degraded-dot {
+    background: #e5a126;
+}
+
+.unavailable-dot {
+    background: #e05252;
+}
+
+/* Individual node cards */
+
+.node-cards-heading {
+    margin-top: 30px;
+}
+
+.node-management-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 28px;
+}
+
+.managed-node-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 21px;
+    box-shadow: var(--shadow);
+    min-width: 0;
+}
+
+.managed-node-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.managed-node-identity {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.node-icon {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    background: var(--primary-light);
+    color: var(--primary);
+    border-radius: 11px;
+    font-size: 20px;
+}
+
+.managed-node-identity h3 {
+    color: var(--text);
+    font-size: 16px;
+    margin: 0 0 5px;
+}
+
+.managed-node-identity p {
+    color: var(--text-secondary);
+    font-size: 12px;
+    margin: 0;
+}
+
+.node-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: capitalize;
+    white-space: nowrap;
+}
+
+.node-status-badge::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.status-online {
+    color: #15945f;
+    background: #e5f7ee;
+}
+
+.status-offline {
+    color: #d34d4d;
+    background: #fdeaea;
+}
+
+.status-degraded {
+    color: #b77b13;
+    background: #fff3d9;
+}
+
+.node-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin-bottom: 19px;
+}
+
+.node-metric {
+    padding: 12px;
+    background: var(--surface-soft);
+    border-radius: 9px;
+}
+
+.node-metric span {
+    display: block;
+    color: var(--text-secondary);
+    font-size: 11px;
+    margin-bottom: 7px;
+}
+
+.node-metric strong {
+    color: var(--text);
+    font-size: 17px;
+    overflow-wrap: anywhere;
+}
+
+.node-capacity {
+    border-top: 1px solid var(--border);
+    padding-top: 16px;
+}
+
+.node-capacity-heading {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 9px;
+}
+
+.node-capacity-heading span {
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+.node-capacity-heading strong {
+    color: var(--text);
+    font-size: 12px;
+}
+
+.capacity-track {
+    width: 100%;
+    height: 8px;
+    background: var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.capacity-fill {
+    height: 100%;
+    border-radius: inherit;
+    background: var(--primary);
+    transition: width 0.3s ease;
+}
+
+.capacity-fill.high-usage {
+    background: #e5a126;
+}
+
+.capacity-fill.critical-usage {
+    background: #e05252;
+}
+
+.capacity-unconfigured {
+    color: var(--text-secondary);
+    font-size: 12px;
+    padding: 10px 0 0;
+}
+
+/* Details table */
+
+.node-table-panel {
+    margin-bottom: 25px;
+}
+
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.node-table-panel table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 750px;
+}
+
+.node-table-panel th {
+    color: var(--text-secondary);
+    background: var(--surface-soft);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-align: left;
+    padding: 14px 13px;
+    white-space: nowrap;
+}
+
+.node-table-panel td {
+    color: var(--text);
+    font-size: 12px;
+    padding: 15px 13px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+}
+
+.node-table-panel tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.node-table-panel .empty-state {
+    text-align: center;
+    padding: 25px;
+    color: var(--text-secondary);
+}
+
+/* Empty and error states */
+
+.nodes-message {
+    grid-column: 1 / -1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+/* Footer */
+
+.footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 18px 30px;
+    border-top: 1px solid var(--border);
+    color: var(--text-secondary);
+    font-size: 11px;
+}
+
+/* Responsive layout */
+
+@media (max-width: 1100px) {
+    .node-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 750px) {
+    .nodes-content {
+        padding: 20px 16px;
+    }
+
+    .nodes-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .nodes-refresh {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .node-management-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .replica-health-grid {
+        gap: 10px;
+    }
+
+    .replica-health-grid strong {
+        font-size: 19px;
+    }
+
+    .footer {
+        padding: 16px;
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 480px) {
+    .node-stats-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .node-stat-card {
+        padding: 15px;
+    }
+
+    .node-stat-card h2 {
+        font-size: 24px;
+    }
+
+    .replica-health-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .managed-node-card {
+        padding: 16px;
+    }
+}

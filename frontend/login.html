@@ -1,0 +1,125 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CloudVault | Sign In</title>
+    <link rel="stylesheet" href="css/auth.css">
+    <script src="js/api.js" defer></script>
+    <script src="js/auth.js" defer></script>
+
+    <style>
+    .auth-divider {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 22px 0;
+        color: #8993a4;
+        font-size: 13px;
+    }
+
+    .auth-divider::before,
+    .auth-divider::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: #e2e6ed;
+    }
+
+    #googleSignInButton {
+        display: flex;
+        justify-content: center;
+        min-height: 44px;
+        margin-bottom: 18px;
+    }
+</style>
+</head>
+<body>
+
+<div class="auth-container">
+
+    <section class="auth-visual">
+        <div class="auth-brand">
+            <span class="auth-logo">☁</span>
+            <span>CloudVault</span>
+        </div>
+
+        <div class="visual-content">
+            <span class="visual-tag">DISTRIBUTED CLOUD STORAGE</span>
+            <h1>Your files.<br>Everywhere.<br>Always accessible.</h1>
+            <p>
+                Securely store, manage and access your data
+                through intelligent distributed storage.
+            </p>
+            <div class="visual-decoration">☁</div>
+        </div>
+
+        <div class="visual-footer">
+            Secure storage. Intelligent distribution. Reliable recovery.
+        </div>
+    </section>
+
+    <section class="auth-form-section">
+
+        <div class="auth-form-wrapper">
+
+            <div class="mobile-brand">
+                ☁ CloudVault
+            </div>
+
+            <div class="form-heading">
+                <span class="welcome-tag">WELCOME BACK</span>
+                <h2>Sign in to CloudVault</h2>
+                <p>Enter your account details to continue.</p>
+            </div>
+
+            <form id="loginForm">
+
+                <div class="form-group">
+                    <label for="email">Email address</label>
+                    <input
+                        type="email"
+                        id="email"
+                        placeholder="you@example.com"
+                        autocomplete="username"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input
+                        type="password"
+                        id="password"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        required
+                    >
+                </div>
+
+                <div id="authMessage" class="auth-message"
+                    role="alert" aria-live="polite"></div>
+
+                <button type="submit" id="loginButton">
+                    Sign In <span>→</span>
+                </button>
+
+            </form>
+            <div class="auth-divider">OR CONTINUE WITH</div>
+
+<div id="googleSignInButton"></div>
+
+            <div class="auth-bottom">
+                <p>Don't have an account? Registration will be available soon.</p>
+                <p class="security-note">🔒 Your connection is protected by CloudVault authentication.</p>
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+</body>
+</html>

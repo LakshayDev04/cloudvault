@@ -1,0 +1,205 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CloudVault | System Monitoring</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/monitoring.css">
+
+    <script src="js/api.js" defer></script>
+    <script src="js/monitoring.js" defer></script>
+</head>
+
+<body>
+<div class="app-container">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">☁</div>
+            <span>CloudVault</span>
+        </div>
+
+        <nav class="navigation">
+            <p class="nav-heading">WORKSPACE</p>
+
+            <a href="index.html" class="nav-link">
+                <span>▦</span> Dashboard
+            </a>
+
+            <a href="files.html" class="nav-link">
+                <span>◈</span> My Files
+            </a>
+
+            <p class="nav-heading">INFRASTRUCTURE</p>
+
+            <a href="nodes.html" class="nav-link">
+                <span>▣</span> Storage Nodes
+            </a>
+
+            <a href="monitoring.html" class="nav-link active">
+                <span>◫</span> System Monitoring
+            </a>
+
+            <div class="nav-divider"></div>
+
+            <p class="nav-heading">PREFERENCES</p>
+
+            <a href="account.html" class="nav-link">
+                <span>♙</span> Account
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="user-avatar">U</div>
+
+            <div class="user-info">
+                <strong id="monitoringUser">CloudVault User</strong>
+                <small>Personal Account</small>
+            </div>
+
+            <button
+                class="logout-button"
+                id="monitoringLogout"
+                type="button"
+                title="Log out"
+            >⇥</button>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div class="page-heading">
+                <h1>System Monitoring</h1>
+                <p>Monitor infrastructure performance and storage reliability.</p>
+            </div>
+
+            <div class="topbar-actions">
+                <button
+                    class="icon-button"
+                    id="monitoringThemeToggle"
+                    type="button"
+                    title="Toggle theme"
+                >☼</button>
+            </div>
+        </header>
+
+        <section class="monitoring-content">
+
+            <div class="monitoring-heading">
+                <div>
+                    <h2>System Overview</h2>
+                    <p>Live infrastructure and storage analytics.</p>
+                </div>
+
+                <div class="monitoring-refresh">
+                    <span id="monitoringLastUpdated">Loading...</span>
+                    <button id="monitoringRefresh" class="refresh-button">
+                        ↻ Refresh
+                    </button>
+                </div>
+            </div>
+
+            <!-- System status -->
+            <article class="panel system-status-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h2>Infrastructure Status</h2>
+                        <p>Current availability of storage infrastructure</p>
+                    </div>
+                    <span id="systemHealthBadge" class="system-health-badge">
+                        Checking...
+                    </span>
+                </div>
+
+                <div class="system-status-grid">
+                    <div>
+                        <span>Online Nodes</span>
+                        <strong id="monitorOnlineNodes">—</strong>
+                    </div>
+
+                    <div>
+                        <span>Offline Nodes</span>
+                        <strong id="monitorOfflineNodes">—</strong>
+                    </div>
+
+                    <div>
+                        <span>Total Nodes</span>
+                        <strong id="monitorTotalNodes">—</strong>
+                    </div>
+
+                    <div>
+                        <span>Total Replicas</span>
+                        <strong id="monitorTotalReplicas">—</strong>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Replica health -->
+            <div class="monitoring-section-heading">
+                <h2>Data Reliability</h2>
+                <p>Health and availability of stored file replicas.</p>
+            </div>
+
+            <div class="monitoring-stats-grid">
+                <article class="monitoring-stat-card">
+                    <span>Healthy Files</span>
+                    <h2 id="monitorHealthyFiles">—</h2>
+                    <small>All required replicas available</small>
+                </article>
+
+                <article class="monitoring-stat-card">
+                    <span>Degraded Files</span>
+                    <h2 id="monitorDegradedFiles">—</h2>
+                    <small>Reduced replica availability</small>
+                </article>
+
+                <article class="monitoring-stat-card">
+                    <span>Unavailable Files</span>
+                    <h2 id="monitorUnavailableFiles">—</h2>
+                    <small>No healthy replica for at least one chunk</small>
+                </article>
+            </div>
+
+            <!-- Replica distribution -->
+            <article class="panel monitoring-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h2>Replica Distribution</h2>
+                        <p>How replicas are distributed across storage nodes.</p>
+                    </div>
+                </div>
+
+                <div id="replicaDistribution" class="distribution-list">
+                    <div class="empty-state">Loading distribution...</div>
+                </div>
+            </article>
+
+            <!-- Activity -->
+            <article class="panel monitoring-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h2>Recent System Activity</h2>
+                        <p>Latest file operations recorded by CloudVault.</p>
+                    </div>
+                </div>
+
+                <div id="monitoringActivity" class="monitoring-activity-list">
+                    <div class="empty-state">Loading activity...</div>
+                </div>
+            </article>
+
+        </section>
+
+        <footer class="footer">
+            <span>© 2026 CloudVault</span>
+            <span>Distributed Cloud Storage System</span>
+        </footer>
+
+    </main>
+</div>
+</body>
+</html>
