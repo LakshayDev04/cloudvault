@@ -21,6 +21,15 @@ const {
 const app = express();
 
 const PORT = process.env.PORT || 5000;
+const STORAGE_MODE = (
+  process.env.STORAGE_MODE || "local"
+).toLowerCase();
+
+if (!["local", "neon"].includes(STORAGE_MODE)) {
+  throw new Error(
+    "Invalid STORAGE_MODE. Use 'local' or 'neon'."
+  );
+}
 
 app.use(cors());
 app.use(express.json());
@@ -39,10 +48,15 @@ app.use("/api/activity", activityRoutes);
 // Start server
 app.listen(PORT, () => {
   console.log(`CloudVault server running on port ${PORT}`);
+  console.log(`Storage mode: ${STORAGE_MODE}`);
 
-  // Start automatic storage node monitoring
-  startNodeMonitoring();
+  if (STORAGE_MODE === "local") {
+    startNodeMonitoring();
+    startReplicaRepairScheduler();
 
-  // Start automatic replica repair
-  startReplicaRepairScheduler();
+    console.log("Local storage monitoring enabled.");
+  } else {
+    console.log("Neon cloud storage mode enabled.");
+    console.log("Local node monitoring and repair disabled.");
+  }
 });

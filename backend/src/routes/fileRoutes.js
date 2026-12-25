@@ -5,12 +5,21 @@ const multer = require("multer");
 const router = express.Router();
 
 const authenticateToken = require("../middleware/authMiddleware");
+const STORAGE_MODE = (
+  process.env.STORAGE_MODE || "local"
+).toLowerCase();
+
+const fileController =
+  STORAGE_MODE === "neon"
+    ? require("../controllers/neonFileController")
+    : require("../controllers/fileController");
+
 const {
   uploadFile,
   listFiles,
   downloadFile,
   deleteFile,
-} = require("../controllers/fileController");
+} = fileController;
 
 const upload = multer({
   storage: multer.memoryStorage(),
