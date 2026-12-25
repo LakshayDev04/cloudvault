@@ -1,5 +1,5 @@
 
-const API_BASE_URL = "http://127.0.0.1:5000/api";
+const API_BASE_URL = "https://cloudvault-ekg9.onrender.com/api";
 const GOOGLE_CLIENT_ID =
     "238863805040-t2hs1u7sa42ppvd0kon4rv82kmv4pk00.apps.googleusercontent.com";
 

@@ -51,3 +51,6 @@ Desktop.ini
 /backend/verifyUpload.js
 /backend/resetTestPassword.js
 /backend/recovery-test.txt
+
+# Cloudflare Wrangler local state
+.wrangler/
