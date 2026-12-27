@@ -8,14 +8,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     let refreshTimer = null;
 
-    // -----------------------------
     // Theme management
-    // -----------------------------
-
     const applyTheme = () => {
         const theme = localStorage.getItem("cloudvault-theme");
         document.body.classList.toggle("dark", theme === "dark");
-
         $("monitoringThemeToggle").textContent =
             theme === "dark" ? "☾" : "☼";
     };
@@ -33,10 +29,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         applyTheme();
     });
 
-    // -----------------------------
     // Authentication
-    // -----------------------------
-
     const user = await requireAuthentication();
     if (!user) return;
 
@@ -59,12 +52,10 @@ document.addEventListener("DOMContentLoaded", async () => {
         window.location.replace("login.html");
     });
 
-    // -----------------------------
     // Helpers
-    // -----------------------------
-
     const setText = (id, value) => {
-        $(id).textContent = value ?? "—";
+        const element = $(id);
+        if (element) element.textContent = value ?? "—";
     };
 
     const formatNumber = (value) => {
@@ -72,6 +63,22 @@ document.addEventListener("DOMContentLoaded", async () => {
         return Number.isFinite(number)
             ? number.toLocaleString("en-IN")
             : "0";
+    };
+
+    const formatBytes = (bytes) => {
+        const value = Number(bytes);
+
+        if (!Number.isFinite(value) || value <= 0) {
+            return "0 Bytes";
+        }
+
+        const units = ["Bytes", "KB", "MB", "GB", "TB"];
+        const index = Math.min(
+            Math.floor(Math.log(value) / Math.log(1024)),
+            units.length - 1
+        );
+
+        return `${(value / Math.pow(1024, index)).toFixed(2)} ${units[index]}`;
     };
 
     const createElement = (tag, className, text) => {
@@ -89,46 +96,40 @@ document.addEventListener("DOMContentLoaded", async () => {
         );
     };
 
-    // -----------------------------
-    // Infrastructure health
-    // -----------------------------
-
-    const renderInfrastructure = (data) => {
-        const summary = data.summary || {};
-        const nodes = Array.isArray(data.nodes) ? data.nodes : [];
-
-        const totalNodes = Number(summary.total_nodes || 0);
-        const onlineNodes = Number(summary.online_nodes || 0);
-        const offlineNodes = Number(summary.offline_nodes || 0);
-        const totalReplicas = Number(summary.total_replicas || 0);
-
-        setText("monitorTotalNodes", formatNumber(totalNodes));
-        setText("monitorOnlineNodes", formatNumber(onlineNodes));
-        setText("monitorOfflineNodes", formatNumber(offlineNodes));
-        setText("monitorTotalReplicas", formatNumber(totalReplicas));
-
+    const setHealthBadge = (text, className) => {
         const badge = $("systemHealthBadge");
-
-        badge.className = "system-health-badge";
-
-        if (totalNodes === 0 || onlineNodes === 0) {
-            badge.textContent = "Critical";
-            badge.classList.add("health-critical");
-        } else if (offlineNodes > 0 || onlineNodes < totalNodes) {
-            badge.textContent = "Degraded";
-            badge.classList.add("health-degraded");
-        } else {
-            badge.textContent = "Operational";
-            badge.classList.add("health-operational");
-        }
-
-        renderDistribution(nodes);
+        badge.className = `system-health-badge ${className}`;
+        badge.textContent = text;
     };
 
-    // -----------------------------
-    // Replica distribution
-    // -----------------------------
+    // Change metric labels according to storage mode
+    const setMetricLabels = (labels) => {
+        const grid = document.querySelector(".system-status-grid");
+        if (!grid) return;
 
+        grid.querySelectorAll("span").forEach((element, index) => {
+            if (labels[index]) element.textContent = labels[index];
+        });
+    };
+
+    const setReliabilityLabels = (labels) => {
+        document.querySelectorAll(".monitoring-stat-card").forEach(
+            (card, index) => {
+                const span = card.querySelector("span");
+                const small = card.querySelector("small");
+
+                if (span && labels[index]) {
+                    span.textContent = labels[index].title;
+                }
+
+                if (small && labels[index]) {
+                    small.textContent = labels[index].description;
+                }
+            }
+        );
+    };
+
+    // Local-mode distribution
     const renderDistribution = (nodes) => {
         distributionContainer.replaceChildren();
 
@@ -153,7 +154,6 @@ document.addEventListener("DOMContentLoaded", async () => {
                 : 0;
 
             const item = createElement("div", "distribution-item");
-
             const heading = createElement("div", "distribution-heading");
 
             heading.append(
@@ -180,10 +180,229 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
     };
 
-    // -----------------------------
-    // File replica health
-    // -----------------------------
+   // Local-mode monitoring
+const renderLocalInfrastructure = (data) => {
+    const summary = data.summary || {};
 
+    const reliabilityHeading = document.querySelector(
+        ".monitoring-section-heading p"
+    );
+
+    if (reliabilityHeading) {
+        reliabilityHeading.textContent =
+            "Health and availability of stored file replicas.";
+    }
+
+    const nodes = Array.isArray(data.nodes) ? data.nodes : [];
+
+        const totalNodes = Number(summary.total_nodes || 0);
+        const onlineNodes = Number(summary.online_nodes || 0);
+        const offlineNodes = Number(summary.offline_nodes || 0);
+        const totalReplicas = Number(summary.total_replicas || 0);
+
+        setMetricLabels([
+            "Online Nodes",
+            "Offline Nodes",
+            "Total Nodes",
+            "Total Replicas"
+        ]);
+
+        setReliabilityLabels([
+            {
+                title: "Healthy Files",
+                description: "All required replicas available"
+            },
+            {
+                title: "Degraded Files",
+                description: "Reduced replica availability"
+            },
+            {
+                title: "Unavailable Files",
+                description: "No healthy replica for at least one chunk"
+            }
+        ]);
+
+        setText("monitorTotalNodes", formatNumber(totalNodes));
+        setText("monitorOnlineNodes", formatNumber(onlineNodes));
+        setText("monitorOfflineNodes", formatNumber(offlineNodes));
+        setText("monitorTotalReplicas", formatNumber(totalReplicas));
+
+        const badge = $("systemHealthBadge");
+
+        if (totalNodes === 0 || onlineNodes === 0) {
+            setHealthBadge("Critical", "health-critical");
+        } else if (offlineNodes > 0 || onlineNodes < totalNodes) {
+            setHealthBadge("Degraded", "health-degraded");
+        } else {
+            setHealthBadge("Operational", "health-operational");
+        }
+
+        const panelHeading = document.querySelector(
+            ".monitoring-panel .panel-heading h2"
+        );
+
+        if (panelHeading) panelHeading.textContent = "Replica Distribution";
+
+        const panelDescription = document.querySelector(
+            ".monitoring-panel .panel-heading p"
+        );
+
+        if (panelDescription) {
+            panelDescription.textContent =
+                "How replicas are distributed across storage nodes.";
+        }
+
+        renderDistribution(nodes);
+    };
+
+    // Neon cloud-storage monitoring
+    const renderNeonInfrastructure = (data) => {
+        const summary = data.summary || {};
+        const reliabilityHeading = document.querySelector(
+    ".monitoring-section-heading p"
+);
+
+if (reliabilityHeading) {
+    reliabilityHeading.textContent =
+        "Cloud object availability and storage utilization.";
+}
+
+        const totalFiles = Number(summary.total_files || 0);
+        const totalChunks = Number(summary.total_chunks || 0);
+        const availableObjects = Number(summary.available_objects || 0);
+        const pendingObjects = Number(summary.pending_objects || 0);
+        const failedObjects = Number(summary.failed_objects || 0);
+
+        const usedBytes = Number(summary.used_bytes || 0);
+        const quotaBytes = Number(summary.quota_bytes || 0);
+        const usagePercent = Number(summary.usage_percent || 0);
+
+        setMetricLabels([
+            "Available Objects",
+            "Pending Objects",
+            "Stored Files",
+            "Stored Chunks"
+        ]);
+
+        setReliabilityLabels([
+            {
+                title: "Storage Used",
+                description: "Actual bytes in available cloud objects"
+            },
+            {
+                title: "Failed Objects",
+                description: "Cloud objects marked as failed"
+            },
+            {
+                title: "Storage Quota",
+                description: "Used percentage of your storage quota"
+            }
+        ]);
+
+        setText("monitorOnlineNodes", formatNumber(availableObjects));
+        setText("monitorOfflineNodes", formatNumber(pendingObjects));
+        setText("monitorTotalNodes", formatNumber(totalFiles));
+        setText("monitorTotalReplicas", formatNumber(totalChunks));
+
+        setText("monitorHealthyFiles", formatBytes(usedBytes));
+        setText("monitorDegradedFiles", formatNumber(failedObjects));
+        setText("monitorUnavailableFiles", `${usagePercent.toFixed(2)}%`);
+
+        if (failedObjects > 0 || pendingObjects > 0) {
+         setHealthBadge("Degraded",      "health-degraded");
+        } else {
+        setHealthBadge("No Reported Issues",    "health-operational");
+        }
+
+        const panelHeading = document.querySelector(
+            ".monitoring-panel .panel-heading h2"
+        );
+
+        if (panelHeading) {
+            panelHeading.textContent = "Cloud Storage Overview";
+        }
+
+        const panelDescription = document.querySelector(
+            ".monitoring-panel .panel-heading p"
+        );
+
+        if (panelDescription) {
+            panelDescription.textContent =
+                `${data.provider || "Neon Object Storage"} · ` +
+                `Bucket: ${data.bucket || "Configured"}`;
+        }
+
+        distributionContainer.replaceChildren();
+
+        const details = [
+            {
+                label: "Available Objects",
+                count: availableObjects,
+                percentage: availableObjects + pendingObjects + failedObjects > 0
+                    ? availableObjects /
+                      (availableObjects + pendingObjects + failedObjects) * 100
+                    : 0
+            },
+            {
+                label: "Pending Objects",
+                count: pendingObjects,
+                percentage: availableObjects + pendingObjects + failedObjects > 0
+                    ? pendingObjects /
+                      (availableObjects + pendingObjects + failedObjects) * 100
+                    : 0
+            },
+            {
+                label: "Failed Objects",
+                count: failedObjects,
+                percentage: availableObjects + pendingObjects + failedObjects > 0
+                    ? failedObjects /
+                      (availableObjects + pendingObjects + failedObjects) * 100
+                    : 0
+            }
+        ];
+
+        details.forEach((detail) => {
+            const item = createElement("div", "distribution-item");
+            const heading = createElement("div", "distribution-heading");
+
+            heading.append(
+                createElement("span", "distribution-node", detail.label),
+                createElement(
+                    "span",
+                    "distribution-count",
+                    `${formatNumber(detail.count)} · ${detail.percentage.toFixed(1)}%`
+                )
+            );
+
+            const track = createElement("div", "distribution-track");
+            const fill = createElement("div", "distribution-fill");
+
+            fill.style.width = `${detail.percentage}%`;
+
+            track.append(fill);
+            item.append(heading, track);
+            distributionContainer.append(item);
+        });
+
+        if (totalFiles === 0) {
+            showMessage(
+                distributionContainer,
+                "No files have been stored in your cloud account yet."
+            );
+        }
+
+        if (quotaBytes > 0) {
+            const quotaNote = createElement(
+                "div",
+                "monitoring-message",
+                `Storage used: ${formatBytes(usedBytes)} of ${formatBytes(quotaBytes)}`
+            );
+
+            distributionContainer.append(quotaNote);
+        }
+    };
+
+    // Replica health (local mode only)
     const loadReplicaHealth = async () => {
         const data = await apiRequest("/replicas/health");
 
@@ -193,26 +412,12 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         const summary = data.summary;
 
-        setText(
-            "monitorHealthyFiles",
-            formatNumber(summary.healthy_files)
-        );
-
-        setText(
-            "monitorDegradedFiles",
-            formatNumber(summary.degraded_files)
-        );
-
-        setText(
-            "monitorUnavailableFiles",
-            formatNumber(summary.unavailable_files)
-        );
+        setText("monitorHealthyFiles", formatNumber(summary.healthy_files));
+        setText("monitorDegradedFiles", formatNumber(summary.degraded_files));
+        setText("monitorUnavailableFiles", formatNumber(summary.unavailable_files));
     };
 
-    // -----------------------------
     // Recent activity
-    // -----------------------------
-
     const getActivityIcon = (type) => {
         const icons = {
             file_uploaded: "↑",
@@ -286,48 +491,43 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
     };
 
-    // -----------------------------
     // Main refresh
-    // -----------------------------
-
     const refreshMonitoring = async () => {
         refreshButton.disabled = true;
         refreshButton.textContent = "↻ Refreshing...";
 
-        const results = await Promise.allSettled([
-            apiRequest("/nodes/stats"),
-            loadReplicaHealth(),
-            loadActivity()
-        ]);
+        try {
+            const nodeData = await apiRequest("/nodes/stats");
 
-        const nodeResult = results[0];
-
-        if (nodeResult.status === "fulfilled") {
-            if (nodeResult.value.success) {
-                renderInfrastructure(nodeResult.value);
-            } else {
-                $("systemHealthBadge").textContent = "Unavailable";
-                $("systemHealthBadge").className =
-                    "system-health-badge health-critical";
+            if (!nodeData.success) {
+                throw new Error("Infrastructure statistics unavailable.");
             }
-        } else {
-            console.error("Infrastructure monitoring error:", nodeResult.reason);
 
-            $("systemHealthBadge").textContent = "Unavailable";
-            $("systemHealthBadge").className =
-                "system-health-badge health-critical";
+            if (nodeData.mode === "neon") {
+                renderNeonInfrastructure(nodeData);
+            } else {
+                renderLocalInfrastructure(nodeData);
+
+                try {
+                    await loadReplicaHealth();
+                } catch (error) {
+                    console.error("Replica health error:", error);
+
+                    setText("monitorHealthyFiles", "—");
+                    setText("monitorDegradedFiles", "—");
+                    setText("monitorUnavailableFiles", "—");
+                }
+            }
+        } catch (error) {
+            console.error("Infrastructure monitoring error:", error);
+
+            setHealthBadge("Unavailable", "health-critical");
         }
 
-        if (results[1].status === "rejected") {
-            console.error("Replica health error:", results[1].reason);
-
-            setText("monitorHealthyFiles", "—");
-            setText("monitorDegradedFiles", "—");
-            setText("monitorUnavailableFiles", "—");
-        }
-
-        if (results[2].status === "rejected") {
-            console.error("Activity loading error:", results[2].reason);
+        try {
+            await loadActivity();
+        } catch (error) {
+            console.error("Activity loading error:", error);
 
             showMessage(
                 activityContainer,
@@ -344,15 +544,11 @@ document.addEventListener("DOMContentLoaded", async () => {
         refreshButton.textContent = "↻ Refresh";
     };
 
-    // -----------------------------
     // Initialize
-    // -----------------------------
-
     refreshButton.addEventListener("click", refreshMonitoring);
 
     await refreshMonitoring();
 
-    // Automatically refresh every 10 seconds.
     refreshTimer = setInterval(refreshMonitoring, 10000);
 
     window.addEventListener("beforeunload", () => {

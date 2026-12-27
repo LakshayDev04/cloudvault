@@ -1,4 +1,3 @@
-
 const pool = require("../config/db");
 
 const getStorageNodeStatus = async (req, res) => {
@@ -57,7 +56,101 @@ const getStorageNodeStatus = async (req, res) => {
 };
 
 
+const getNeonStorageStats = async (req, res) => {
+    try {
+        const result = await pool.query(
+            `SELECT
+                COUNT(DISTINCT f.file_id)
+                    FILTER (WHERE f.upload_status = 'completed')::INTEGER
+                    AS total_files,
+
+                COUNT(DISTINCT fc.chunk_id)
+                    FILTER (WHERE f.upload_status = 'completed')::INTEGER
+                    AS total_chunks,
+
+                COUNT(DISTINCT cco.object_id)
+    FILTER (WHERE cco.object_status = 'available'
+        AND f.upload_status = 'completed')::INTEGER
+    AS available_objects,
+
+COUNT(DISTINCT cco.object_id)
+    FILTER (WHERE cco.object_status = 'pending'
+        AND f.upload_status = 'completed')::INTEGER
+    AS pending_objects,
+
+COUNT(DISTINCT cco.object_id)
+    FILTER (WHERE cco.object_status = 'failed'
+        AND f.upload_status = 'completed')::INTEGER
+    AS failed_objects,
+
+COALESCE(
+    SUM(cco.chunk_size)
+    FILTER (WHERE cco.object_status = 'available'
+        AND f.upload_status = 'completed'),
+    0
+)::BIGINT AS used_bytes
+
+             FROM files f
+             LEFT JOIN file_chunks fc
+                ON fc.file_id = f.file_id
+             LEFT JOIN cloud_chunk_objects cco
+                ON cco.chunk_id = fc.chunk_id
+                AND cco.provider = 'neon_object_storage'
+
+             WHERE f.owner_id = $1`,
+            [req.user.userId]
+        );
+
+        const stats = result.rows[0];
+
+        const quotaBytes = 1024 * 1024 * 1024;
+        const usedBytes = Number(stats.used_bytes);
+        const usagePercent = Number(
+            ((usedBytes / quotaBytes) * 100).toFixed(2)
+        );
+
+        return res.status(200).json({
+            success: true,
+            mode: "neon",
+
+            summary: {
+                total_nodes: null,
+                online_nodes: null,
+                offline_nodes: null,
+                total_replicas: null,
+
+                total_files: Number(stats.total_files),
+                total_chunks: Number(stats.total_chunks),
+                available_objects: Number(stats.available_objects),
+                pending_objects: Number(stats.pending_objects),
+                failed_objects: Number(stats.failed_objects),
+
+                used_bytes: usedBytes,
+                quota_bytes: quotaBytes,
+                usage_percent: usagePercent,
+            },
+
+            provider: "Neon Object Storage",
+            bucket: process.env.AWS_BUCKET_NAME,
+            nodes: [],
+        });
+
+    } catch (error) {
+        console.error("Neon storage statistics error:", error.message);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to retrieve cloud storage statistics.",
+        });
+    }
+};
+
+
 const getStorageNodeStats = async (req, res) => {
+    if ((process.env.STORAGE_MODE || "local").toLowerCase() === "neon") {
+        return getNeonStorageStats(req, res);
+    }
+
     try {
         const result = await pool.query(
             `SELECT
@@ -121,6 +214,7 @@ const getStorageNodeStats = async (req, res) => {
 
         return res.status(200).json({
             success: true,
+            mode: "local",
             summary: {
                 total_nodes: nodes.length,
                 online_nodes: nodes.filter(n => n.status === "online").length,
